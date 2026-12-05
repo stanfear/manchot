@@ -1,0 +1,11 @@
+# Secrets firmware (SSID, mots de passe)
+secrets.h
+**/secrets.h
+
+# PlatformIO / Arduino
+.pio/
+.vscode/
+build/
+
+# Divers
+.DS_Store
