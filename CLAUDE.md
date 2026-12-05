@@ -42,7 +42,7 @@ Principes :
 
 - L'audio (ESP32 bébé vers ESP32 parent) est le lien critique et reste indépendant de la caméra : si la caméra plante, l'audio continue.
 - Heartbeat entre unités et alarme côté parent en cas de perte de liaison. Alarme batterie faible aussi.
-- En mode autonome, c'est la caméra (sur secteur) qui porte l'AP (`wlanap` de Thingino, IP fixe `100.64.1.1`), pas l'unité parent (sur batterie). L'ESP32 bébé et l'ESP32 parent s'y connectent.
+- En mode autonome, c'est la caméra (sur secteur) qui porte l'AP (mode AP de Thingino, canal 1, IP fixe `100.64.1.1`), pas l'unité parent (sur batterie). L'ESP32 bébé et l'ESP32 parent s'y connectent.
 - Bascule mode maison / mode autonome : pas automatique dans Thingino, à scripter (essai STA 30 à 60 s puis AP) ou à piloter manuellement. Pas encore testé.
 - Unité parent : la vidéo s'affiche via des snapshots JPEG (ou MJPEG basse résolution) décodés avec TJpg_Decoder. Le D32 n'a pas de PSRAM, pas de décodage H.264 possible. Quelques images/s suffisent.
 
@@ -122,7 +122,7 @@ Brochage adaptateur SOT23-6 pour un SOT-23 à 3 pattes (marquage lisible de haut
 - [ ] Confirmer la mise à jour complète
 - [ ] Bloquer l'accès internet de la caméra (pare-feu / VLAN IoT), NTP local, désactiver les services inutiles (ONVIF si non utilisé), surveiller le DNS quelques jours
 - [ ] Réduire la latence (voir ci-dessus)
-- [ ] Tester le mode AP (`fw_setenv wlanap_enabled true` ou WebUI), vérifier RTSP sur `100.64.1.1`, documenter le retour en mode client
+- [ ] Tester le mode AP (`wlan configure <ssid> <pass> ap` ou case « AP » de la WebUI, après sauvegarde de `/etc/wpa_supplicant.conf` : la commande l'écrase, identifiants du Wi-Fi maison compris ; redémarrage requis), vérifier RTSP sur `100.64.1.1`. Retour en mode client : `wlan configure` avec les identifiants du Wi-Fi maison, puis redémarrage
 - [ ] Trouver l'URL de snapshot JPEG / MJPEG utilisable par l'ESP32 parent
 
 ## Prochaines étapes (électronique et firmware)
