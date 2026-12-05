@@ -53,7 +53,7 @@ Convention : chaque ligne est marquée **[Fait]** (sourcé, source citée) ou **
 - [Fait] ESP-NOW et Wi-Fi station fonctionnent simultanément, mais « the channel of ESP-NOW must be the same as that of the connected AP », et l'appareil ne peut pas changer de canal une fois connecté. Source : [FAQ Espressif ESP-NOW](https://docs.espressif.com/projects/esp-faq/en/latest/application-solution/esp-now.html).
 - [Fait] Le canal d'un pair vaut 0 (canal courant) ou doit être égal au canal de l'appareil local. L'interface station ou softAP doit être active avant l'envoi. Source : [ESP-IDF, API ESP-NOW](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/network/esp_now.html).
 - [Fait] La mise en veille n'est supportée qu'en mode station ; `esp_now_set_wake_window()` règle la fenêtre de réception (par défaut, réception permanente). Hors fenêtre, les données sont perdues. Source : idem et FAQ.
-- [Estimation] Conséquence pour le projet : en mode maison, si une unité est connectée au SSID UniFi pour lire les snapshots de la caméra, ESP-NOW est contraint au canal choisi par l'AP UniFi, qui peut changer (canal automatique, roaming entre AP). Il faudra fixer le canal 2,4 GHz côté UniFi ou gérer la resynchronisation. En mode autonome, même contrainte avec le canal de l'AP Thingino.
+- [Estimation] Conséquence pour le projet : en mode maison, si une unité est connectée au Wi-Fi maison pour lire les snapshots de la caméra, ESP-NOW est contraint au canal choisi par le point d'accès, qui peut changer (canal automatique, roaming entre AP). Il faudra fixer le canal 2,4 GHz côté point d'accès ou gérer la resynchronisation. En mode autonome, même contrainte avec le canal de l'AP Thingino.
 
 ## UDP sur Wi-Fi
 
@@ -65,8 +65,8 @@ Convention : chaque ligne est marquée **[Fait]** (sourcé, source citée) ou **
 ### Latence et veille
 
 - [Fait] Par défaut, la station est en `WIFI_PS_MIN_MODEM` : elle se réveille à chaque DTIM, et « the delay in receiving Wi-Fi data may be the same as the DTIM cycle ». `esp_wifi_set_ps(WIFI_PS_NONE)` « minimizes the delay in receiving Wi-Fi data in real time » au prix de la consommation. Source : [ESP-IDF, Wi-Fi Performance and Power Save](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-guides/wifi-driver/wifi-performance-and-power-save.html).
-- [Estimation] Avec un DTIM de 1 et un intervalle de beacon de ~100 ms (valeurs courantes, à vérifier dans UniFi), le modem sleep ajoute jusqu'à ~100 ms de gigue en réception. Pour l'unité parent sur batterie, c'est un arbitrage autonomie contre latence à mesurer.
-- [Estimation] En mode infrastructure, une trame entre deux stations transite par l'AP : deux passages radio, et une dépendance à la qualité du réseau UniFi (ou de l'AP Thingino en mode autonome). Le lien audio dépend alors d'un équipement tiers, ce qui va contre le principe « l'audio reste indépendant de la caméra » en mode autonome.
+- [Estimation] Avec un DTIM de 1 et un intervalle de beacon de ~100 ms (valeurs courantes, à vérifier sur le point d'accès), le modem sleep ajoute jusqu'à ~100 ms de gigue en réception. Pour l'unité parent sur batterie, c'est un arbitrage autonomie contre latence à mesurer.
+- [Estimation] En mode infrastructure, une trame entre deux stations transite par l'AP : deux passages radio, et une dépendance à la qualité du Wi-Fi maison (ou de l'AP Thingino en mode autonome). Le lien audio dépend alors d'un équipement tiers, ce qui va contre le principe « l'audio reste indépendant de la caméra » en mode autonome.
 
 ### Pertes
 
@@ -95,7 +95,7 @@ Source : [github.com/atomic14/esp32-walkie-talkie](https://github.com/atomic14/e
 | Paquet max | 250 o (v1), 1470 o (v2, IDF ≥ 5.4) [Fait] | ~1436 o utiles par datagramme sans fragmentation [Fait, atomic14] |
 | Débit utile | ~214 kbit/s air libre à 1 Mbit/s PHY, réglable [Fait] | ~30 Mbit/s air libre [Fait] |
 | PCM 16 bits 256 kbit/s | Non au débit par défaut sans compression ou débit PHY plus haut [Estimation] | Oui, large marge [Estimation] |
-| Dépendance à un AP | Aucune, mais canal imposé par l'AP si une station est connectée [Fait] | Oui (UniFi ou AP Thingino) [Estimation] |
+| Dépendance à un AP | Aucune, mais canal imposé par l'AP si une station est connectée [Fait] | Oui (Wi-Fi maison ou AP Thingino) [Estimation] |
 | Latence | Non chiffrée par Espressif [Fait] | Gigue jusqu'au cycle DTIM si modem sleep [Fait] |
 | Portée intérieure | Non chiffrée par Espressif [Fait] | Celle du réseau Wi-Fi [Estimation] |
 
@@ -105,5 +105,5 @@ Source : [github.com/atomic14/esp32-walkie-talkie](https://github.com/atomic14/e
 2. Comportement réel de `esp_now_send` au-delà de 250 octets (incohérence de doc).
 3. Portée en intérieur dans le logement (nombre de murs, étage), RSSI relevé.
 4. Gigue UDP en `WIFI_PS_MIN_MODEM` contre `WIFI_PS_NONE`, et consommation associée côté unité parent.
-5. Coexistence ESP-NOW et station connectée à UniFi : stabilité si l'AP change de canal.
+5. Coexistence ESP-NOW et station connectée au Wi-Fi maison : stabilité si l'AP change de canal.
 6. Le mode Wi-Fi Long Range (LR) d'Espressif n'a pas été documenté ici : les pages ESP-IDF consultées n'en parlent pas. À rechercher séparément si la portée pose problème.
