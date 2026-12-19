@@ -9,3 +9,6 @@ build/
 
 # Divers
 .DS_Store
+
+# Worktrees des agents
+.claude/
