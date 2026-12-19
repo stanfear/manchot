@@ -9,3 +9,10 @@ build/
 
 # Divers
 .DS_Store
+
+# Banc audio
+bancs/audio/include/config_banc.h
+
+# Worktrees des agents
+.claude/
+__pycache__/
